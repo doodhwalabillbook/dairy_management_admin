@@ -1,0 +1,26 @@
+<h2>Vendors</h2>
+
+<input [(ngModel)]="search" placeholder="Search vendor">
+
+<select [(ngModel)]="filter">
+  <option>All</option>
+  <option>Active</option>
+  <option>Trial</option>
+  <option>Expired</option>
+</select>
+
+<div *ngFor="let v of vendors$ | async">
+
+  <div class="vendor-card"
+       [routerLink]="['/admin/vendor', v.id]">
+
+    <h3>{{v.name}}</h3>
+    <p>{{v.phone}}</p>
+    <p>{{v.area}}</p>
+    <p>Status: {{v.subscriptionStatus}}</p>
+    <p>Customers: {{v.customerCount}}</p>
+    <p>Joined: {{v.joinDate | date}}</p>
+
+  </div>
+
+</div>

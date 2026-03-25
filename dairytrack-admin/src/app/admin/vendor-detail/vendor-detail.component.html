@@ -1,0 +1,22 @@
+<div *ngIf="vendor$ | async as vendor">
+
+<h2>{{vendor.name}}</h2>
+
+<p>Phone: {{vendor.phone}}</p>
+<p>Area: {{vendor.area}}</p>
+<p>Customers: {{vendor.customerCount}}</p>
+<p>Last Active: {{vendor.lastActive | date}}</p>
+
+<h3>Subscription History</h3>
+
+<div *ngFor="let sub of vendor.subscriptions">
+  {{sub.plan}} - {{sub.status}}
+</div>
+
+<div class="actions">
+  <button>Extend Trial</button>
+  <button class="warn">Suspend</button>
+  <button>Send Notification</button>
+</div>
+
+</div>

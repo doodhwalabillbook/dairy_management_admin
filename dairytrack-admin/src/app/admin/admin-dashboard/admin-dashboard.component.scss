@@ -1,0 +1,8 @@
+.admin-container {
+  padding: 20px;
+}
+
+:host ::ng-deep mat-toolbar {
+  background: #0b1f3a; // navy admin bar
+  color: white;
+}

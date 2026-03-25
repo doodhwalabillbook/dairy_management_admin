@@ -1,0 +1,35 @@
+<div class="admin-container">
+
+  <h2>Admin Dashboard</h2>
+
+  <div class="stats-grid" *ngIf="stats$ | async as stats">
+
+    <div class="card">Total Vendors: {{stats.totalVendors}}</div>
+
+    <div class="card">Active Subscriptions:
+      {{stats.activeSubscriptions}}
+    </div>
+
+    <div class="card">Revenue This Month:
+      ₹{{stats.monthRevenue}}
+    </div>
+
+    <div class="card">New Signups (Week):
+      {{stats.newSignups}}
+    </div>
+
+  </div>
+
+  <!-- Chart -->
+  <canvas baseChart
+          [datasets]="stats.revenueTrend"
+          chartType="bar">
+  </canvas>
+
+  <div class="quick-links">
+    <button routerLink="/admin/vendors">Vendors</button>
+    <button>Subscriptions</button>
+    <button>Analytics</button>
+  </div>
+
+</div>
