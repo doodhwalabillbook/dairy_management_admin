@@ -1,0 +1,97 @@
+<div class="admin-container">
+  <div class="header-section">
+    <div class="header-titles">
+      <h2>Customer Directory</h2>
+      <p class="subtitle">Search, filter, and view details for all customers registered across vendors on the platform</p>
+    </div>
+  </div>
+
+  <!-- Filters panel -->
+  <div class="filters-bar" style="flex-wrap: wrap;">
+    <div class="search-box" style="flex-grow: 2; min-width: 280px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input [(ngModel)]="search" (ngModelChange)="onFilterChange()" placeholder="Search customer by name, mobile, address...">
+    </div>
+
+    <!-- Vendor Filter -->
+    <div class="filter-box">
+      <label>Vendor:</label>
+      <select [(ngModel)]="selectedVendorId" (ngModelChange)="onFilterChange()" class="form-select">
+        <option value="All">All Vendors</option>
+        <option *ngFor="let vendor of vendors" [value]="vendor.id">{{vendor.name}}</option>
+      </select>
+    </div>
+
+    <!-- Area Filter -->
+    <div class="filter-box">
+      <label>Area:</label>
+      <select [(ngModel)]="selectedAreaId" (ngModelChange)="onFilterChange()" class="form-select">
+        <option value="All">All Areas</option>
+        <option *ngFor="let area of areas" [value]="area.name">{{area.name}}</option>
+      </select>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-box">
+      <label>Status:</label>
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()" class="form-select">
+        <option value="All">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Customers Table Card -->
+  <div class="dashboard-details" style="grid-template-columns: 1fr;">
+    <div class="chart-card">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Customer Name</th>
+              <th>Phone / Mobile</th>
+              <th>Delivery Address</th>
+              <th>Vendor (Dairy)</th>
+              <th>Assigned Area</th>
+              <th>Status</th>
+              <th class="actions-col">Operations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let customer of filteredCustomers" class="table-row">
+              <td class="bold-cell">{{customer.name || 'N/A'}}</td>
+              <td>{{customer.phone || 'N/A'}}</td>
+              <td>{{customer.address || 'N/A'}}</td>
+              <td>
+                <span class="status-badge" style="background: rgba(129, 140, 248, 0.1); color: #818cf8; border: 1px solid rgba(129, 140, 248, 0.2);" *ngIf="customer.vendor">
+                  {{customer.vendor.name}}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge trial" *ngIf="customer.area">
+                  {{customer.area.name}}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class.active]="customer.isActive" [class.expired]="!customer.isActive">
+                  {{customer.isActive ? 'Active' : 'Inactive'}}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-secondary btn-xs" style="padding: 6px 12px; font-size: 0.75rem; border-radius: 6px;" (click)="onToggleStatus(customer)">
+                  Toggle Status
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredCustomers.length === 0">
+              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 35px;">
+                No customer records match your filter criteria.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

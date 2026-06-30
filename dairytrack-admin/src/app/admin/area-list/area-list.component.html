@@ -1,0 +1,87 @@
+<div class="admin-container">
+  <div class="header-section">
+    <div class="header-titles">
+      <h2>Area Management</h2>
+      <p class="subtitle">Define and track distribution and delivery areas across the platform</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Create Area
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input [(ngModel)]="search" (ngModelChange)="onSearchChange()" placeholder="Search by area name or description...">
+    </div>
+  </div>
+
+  <div class="dashboard-details">
+    <!-- Areas Cards list -->
+    <div class="chart-card">
+      <div class="areas-flex-list">
+        <div class="area-item-card" *ngFor="let area of filteredAreas" (click)="selectArea(area)" [class.selected]="selectedArea?.id === area.id">
+          <div class="area-item-header">
+            <h4>{{area.name}}</h4>
+            <span class="status-badge" [class.active]="area.status === 'ACTIVE'" [class.expired]="area.status !== 'ACTIVE'">
+              {{area.status}}
+            </span>
+          </div>
+          <p class="area-desc">{{area.description}}</p>
+          <div class="area-item-actions">
+            <button class="action-link-btn" (click)="openEditForm(area, $event)">Edit</button>
+            <button class="action-link-btn danger-link" (click)="onDeactivate(area, $event)" *ngIf="area.status === 'ACTIVE'">Deactivate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar for Form OR Details -->
+    <div class="actions-card flex-sidebar" *ngIf="showForm || selectedArea">
+      <!-- Create/Edit Form -->
+      <div class="form-container" *ngIf="showForm">
+        <h3>{{editingArea ? 'Update Delivery Area' : 'Create Delivery Area'}}</h3>
+        
+        <form (ngSubmit)="onSubmitForm()" class="admin-form">
+          <div class="form-group">
+            <label>Area Name</label>
+            <input type="text" [(ngModel)]="formName" name="name" placeholder="Downtown West" required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea [(ngModel)]="formDescription" name="description" placeholder="Central district deliveries..." rows="3" required></textarea>
+          </div>
+          
+          <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary btn-sm">Save Area</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="closeForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Area Customers Detailed View -->
+      <div class="details-container" *ngIf="selectedArea">
+        <div class="details-header-row">
+          <h3>Customers in {{selectedArea.name}}</h3>
+          <button class="icon-btn close-sidebar-btn" (click)="closeDetails()">&times;</button>
+        </div>
+        
+        <p class="details-desc">{{selectedArea.description}}</p>
+        
+        <div class="details-sub-section">
+          <h4>Active Consumers</h4>
+          <div class="linked-vendors-list">
+            <div class="linked-vendor-item no-hover" *ngFor="let customer of areaCustomers">
+              <span class="vendor-name-link">{{customer.name || 'N/A'}}</span>
+              <span class="vendor-mobile-label">{{customer.phone || 'N/A'}}</span>
+            </div>
+            <p class="no-vendors-muted" *ngIf="areaCustomers.length === 0">No consumers are registered in this area.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

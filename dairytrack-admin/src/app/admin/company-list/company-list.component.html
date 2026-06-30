@@ -1,0 +1,223 @@
+<div class="admin-container">
+  <div class="header-section">
+    <div class="header-titles">
+      <h2>Company Management</h2>
+      <p class="subtitle">Create and manage cooperative dairy corporations and companies</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Create Company
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input [(ngModel)]="search" (ngModelChange)="onSearchChange()" placeholder="Search by company name, city or GSTIN...">
+    </div>
+  </div>
+
+  <!-- Dynamic Flex Details & Table Split Layout -->
+  <div class="dashboard-details">
+    <!-- Companies Table Card -->
+    <div class="chart-card">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>City / State</th>
+              <th>GSTIN</th>
+              <th>Status</th>
+              <th>Branches (Vendors)</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let company of filteredCompanies" class="table-row">
+              <td class="bold-cell clickable-cell" (click)="viewDetails(company)">{{company.name}}</td>
+              <td>{{company.city || 'N/A'}}{{ company.state ? ', ' + company.state : '' }}</td>
+              <td><code>{{company.gstin || 'N/A'}}</code></td>
+              <td>
+                <span class="status-badge" [class.active]="company.isActive" [class.expired]="!company.isActive">
+                  {{company.isActive ? 'Active' : 'Inactive'}}
+                </span>
+              </td>
+              <td>{{company._count?.vendors || 0}} Vendors</td>
+              <td class="actions-cell">
+                <button class="action-icon-btn edit-btn" (click)="openEditForm(company)" title="Edit Company">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="action-icon-btn delete-btn" (click)="onDeactivate(company)" title="Deactivate Company" *ngIf="company.isActive">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right Sidebar for Form OR Details -->
+    <div class="actions-card flex-sidebar" *ngIf="showForm || selectedCompany">
+      <!-- Create/Edit Form -->
+      <div class="form-container" *ngIf="showForm">
+        <h3>{{editingCompany ? 'Update Company Details' : 'Create New Company'}}</h3>
+        
+        <form (ngSubmit)="onSubmitForm()" class="admin-form">
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" [(ngModel)]="formName" name="name" placeholder="Cooperatives Dairy Group" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" [(ngModel)]="formCity" name="city" placeholder="Mumbai" required>
+            </div>
+            <div class="form-group">
+              <label>State</label>
+              <input type="text" [(ngModel)]="formState" name="state" placeholder="Maharashtra" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Full Address</label>
+            <input type="text" [(ngModel)]="formAddress" name="address" placeholder="456 Dairy Blvd" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" [(ngModel)]="formEmail" name="email" placeholder="coop@dairy.com" required>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" [(ngModel)]="formPhone" name="phone" placeholder="9876543210" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>GSTIN ID</label>
+            <input type="text" [(ngModel)]="formGstin" name="gstin" placeholder="27AAAAA1111A1Z1" required>
+          </div>
+          
+          <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="closeForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Company Detailed Profile -->
+      <div class="details-container" *ngIf="selectedCompany">
+        <div class="details-header-row">
+          <h3>Company Profile</h3>
+          <button class="icon-btn close-sidebar-btn" (click)="closeDetails()">&times;</button>
+        </div>
+        
+        <div class="details-profile-avatar">
+          <span>{{selectedCompany.name.charAt(0)}}</span>
+        </div>
+        
+        <h4 class="profile-name-text">{{selectedCompany.name}}</h4>
+        <span class="status-badge centered-badge" [class.active]="selectedCompany.isActive" [class.expired]="!selectedCompany.isActive">
+          {{selectedCompany.isActive ? 'Active Status' : 'Deactivated'}}
+        </span>
+        
+        <div class="profile-details-list">
+          <div class="profile-detail-item">
+            <span class="lbl">GSTIN</span>
+            <span class="val"><code>{{selectedCompany.gstin || 'N/A'}}</code></span>
+          </div>
+          <div class="profile-detail-item">
+            <span class="lbl">Email</span>
+            <span class="val">{{selectedCompany.email || 'N/A'}}</span>
+          </div>
+          <div class="profile-detail-item">
+            <span class="lbl">Phone</span>
+            <span class="val">{{selectedCompany.phone || 'N/A'}}</span>
+          </div>
+          <div class="profile-detail-item">
+            <span class="lbl">Location</span>
+            <span class="val">{{selectedCompany.address || 'N/A'}}{{ selectedCompany.city ? ', ' + selectedCompany.city : '' }}</span>
+          </div>
+        </div>
+
+        <div class="details-sub-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h4 style="margin: 0;">Linked Branch Offices (Vendors)</h4>
+            <button class="btn btn-primary btn-xs" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 4px;" (click)="openCompanyVendorRegisterDrawer()">
+              + Register Vendor
+            </button>
+          </div>
+          <div class="linked-vendors-list" *ngIf="selectedCompany.vendors && selectedCompany.vendors.length > 0; else noVendors">
+            <div class="linked-vendor-item" *ngFor="let vendor of selectedCompany.vendors" [routerLink]="['/admin/vendor', vendor.id]">
+              <span class="vendor-name-link">{{vendor.name}}</span>
+              <span class="vendor-mobile-label">{{vendor.mobileNumber}}</span>
+            </div>
+          </div>
+          <ng-template #noVendors>
+            <p class="no-vendors-muted">No vendors are linked to this cooperative group yet.</p>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Vendor under Company Slide-Over Drawer -->
+  <div class="drawer-backdrop" *ngIf="showCompanyVendorDrawer" (click)="closeCompanyVendorRegisterDrawer()">
+    <div class="drawer-container" (click)="$event.stopPropagation()">
+      <div class="drawer-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+          <h3 style="margin: 0;">Add Branch Vendor</h3>
+          <button class="close-btn" (click)="closeCompanyVendorRegisterDrawer()">&times;</button>
+        </div>
+        <p class="subtitle" style="font-size: 0.8rem; margin: 0; color: var(--text-secondary);">Registering under {{ selectedCompany?.name }}</p>
+      </div>
+      <div class="drawer-body">
+        <form (ngSubmit)="onCompanyVendorRegisterSubmit()" #compRegForm="ngForm" style="display: flex; flex-direction: column; gap: 18px;">
+          <div class="profile-field">
+            <label>Vendor / Dairy Name *</label>
+            <input type="text" [(ngModel)]="compVendorName" name="compVendorName" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="e.g. Saras Dairy Branch" required>
+          </div>
+          <div class="profile-field">
+            <label>Mobile Number *</label>
+            <input type="text" [(ngModel)]="compVendorMobile" name="compVendorMobile" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="e.g. +91 99999 77777" required>
+          </div>
+          <div class="profile-field">
+            <label>Access PIN *</label>
+            <input type="password" [(ngModel)]="compVendorPin" name="compVendorPin" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="4-digit access PIN" required maxlength="6">
+          </div>
+          <div class="profile-field">
+            <label>Store / Dairy Address</label>
+            <textarea [(ngModel)]="compVendorAddress" name="compVendorAddress" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px; min-height: 60px;" placeholder="Enter address details..."></textarea>
+          </div>
+
+          <div class="form-row" style="display: flex; gap: 12px; margin-bottom: 0;">
+            <div class="profile-field" style="flex: 1; margin-bottom: 0;">
+              <label>Alternate Phone</label>
+              <input type="text" [(ngModel)]="compVendorPhone" name="compVendorPhone" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="Landline/mobile">
+            </div>
+            <div class="profile-field" style="flex: 1; margin-bottom: 0;">
+              <label>Email Address</label>
+              <input type="email" [(ngModel)]="compVendorEmail" name="compVendorEmail" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="branch@dairy.com">
+            </div>
+          </div>
+
+          <div class="alert alert-danger" *ngIf="compVendorError" style="color: var(--danger); background: var(--danger-glow); padding: 10px; border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.9rem;">
+            {{ compVendorError }}
+          </div>
+          <div class="alert alert-success" *ngIf="compVendorSuccess" style="color: var(--success); background: var(--success-glow); padding: 10px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.2); font-size: 0.9rem;">
+            {{ compVendorSuccess }}
+          </div>
+
+          <div style="margin-top: 10px; display: flex; gap: 12px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" (click)="closeCompanyVendorRegisterDrawer()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="compVendorIsSubmitting">
+              {{ compVendorIsSubmitting ? 'Registering...' : 'Register' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

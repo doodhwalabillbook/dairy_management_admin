@@ -1,22 +1,152 @@
-<div *ngIf="vendor$ | async as vendor">
+<div class="admin-container" *ngIf="vendor; else notFound">
+  <!-- Back navigation -->
+  <div class="back-nav">
+    <a routerLink="/admin/vendors" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="back-icon"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back to Vendors List
+    </a>
+  </div>
 
-<h2>{{vendor.name}}</h2>
+  <div class="alert alert-success" *ngIf="successMsg" style="color: var(--success); background: var(--success-glow); padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2); font-size: 0.95rem;">
+    {{ successMsg }}
+  </div>
+  <div class="alert alert-danger" *ngIf="errorMsg" style="color: var(--danger); background: var(--danger-glow); padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.95rem;">
+    {{ errorMsg }}
+  </div>
 
-<p>Phone: {{vendor.phone}}</p>
-<p>Area: {{vendor.area}}</p>
-<p>Customers: {{vendor.customerCount}}</p>
-<p>Last Active: {{vendor.lastActive | date}}</p>
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <span>{{(vendor.name || 'V').charAt(0)}}</span>
+    </div>
+    <div class="profile-header-details" style="flex-grow: 1;">
+      <div class="profile-title-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <h2>{{vendor.name || 'N/A'}}</h2>
+          <span class="status-badge" [class]="(vendor.status || 'INACTIVE').toLowerCase()">
+            {{vendor.status || 'INACTIVE'}}
+          </span>
+        </div>
+        <button class="btn btn-secondary btn-sm" (click)="openEditModal()">Edit Profile</button>
+      </div>
+      <p class="profile-subtitle">Vendor Account Details &amp; Subscriptions</p>
+    </div>
+  </div>
 
-<h3>Subscription History</h3>
+  <div class="detail-grid">
+    <!-- General Info Card -->
+    <div class="detail-card">
+      <h3>Contact &amp; Account Details</h3>
+      <div class="card-content">
+        <div class="detail-item">
+          <span class="detail-label">Phone Number</span>
+          <span class="detail-value">{{vendor.mobileNumber || 'N/A'}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Service Address</span>
+          <span class="detail-value">{{vendor.address || 'N/A'}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Total Customers Served</span>
+          <span class="detail-value">{{vendor._count?.customers || vendor.customerCount || 0}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Joined On</span>
+          <span class="detail-value">{{(vendor.createdAt || vendor.joinDate) ? ((vendor.createdAt || vendor.joinDate) | date:'mediumDate') : 'N/A'}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Last Active Timestamp</span>
+          <span class="detail-value">{{vendor.lastActive ? (vendor.lastActive | date:'medium') : 'N/A'}}</span>
+        </div>
+      </div>
+    </div>
 
-<div *ngFor="let sub of vendor.subscriptions">
-  {{sub.plan}} - {{sub.status}}
+    <!-- Subscriptions Card -->
+    <div class="detail-card">
+      <h3>Subscription History</h3>
+      <div class="card-content">
+        <div class="sub-history-list" *ngIf="vendor.subscriptions && vendor.subscriptions.length > 0; else noSubs">
+          <div class="sub-history-item" *ngFor="let sub of vendor.subscriptions">
+            <div class="sub-info">
+              <span class="sub-plan-name">{{sub.plan}}</span>
+              <span class="sub-plan-status" [class]="sub.status.toLowerCase()">{{sub.status}}</span>
+            </div>
+            <div class="sub-date">Billing Cycle: Monthly recurring</div>
+          </div>
+        </div>
+        
+        <ng-template #noSubs>
+          <div class="sub-history-list">
+            <div class="sub-history-item">
+              <div class="sub-info">
+                <span class="sub-plan-name">No Active Subscription found</span>
+                <span class="sub-plan-status expired">Inactive</span>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+
+        <div class="actions-section">
+          <h4>Account Management Operations</h4>
+          <div class="action-buttons" style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
+            <button class="btn btn-secondary" (click)="onToggleStatus()">
+              {{ vendor.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }} Account
+            </button>
+            <button class="btn btn-secondary" (click)="onResetPin()">
+              Reset Operator PIN
+            </button>
+            <button class="btn btn-danger" (click)="onDeleteVendor()">
+              Delete Vendor Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Vendor Modal -->
+  <div class="modal-backdrop" *ngIf="showEditModal" (click)="closeEditModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Edit Vendor Details</h3>
+        <button class="close-btn" (click)="closeEditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="onEditSubmit()" #editForm="ngForm" style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="profile-field">
+            <label>Vendor / Dairy Name *</label>
+            <input type="text" [(ngModel)]="editName" name="editName" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" required placeholder="e.g. Saras Dairy">
+          </div>
+          <div class="profile-field">
+            <label>Mobile Number *</label>
+            <input type="text" [(ngModel)]="editMobileNumber" name="editMobileNumber" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" required placeholder="e.g. +91 99999 88888">
+          </div>
+          <div class="profile-field">
+            <label>Change Access PIN (Optional)</label>
+            <input type="password" [(ngModel)]="editPin" name="editPin" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px;" placeholder="Leave blank to keep current PIN" maxlength="6">
+          </div>
+          <div class="profile-field">
+            <label>Store / Dairy Address</label>
+            <textarea [(ngModel)]="editAddress" name="editAddress" class="form-select" style="width: 100%; border: 1px solid var(--border-color); color: white; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 6px; min-height: 80px;" placeholder="Enter address details..."></textarea>
+          </div>
+
+          <div style="margin-top: 10px; display: flex; gap: 12px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" (click)="closeEditModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+              {{ isLoading ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="actions">
-  <button>Extend Trial</button>
-  <button class="warn">Suspend</button>
-  <button>Send Notification</button>
-</div>
-
-</div>
+<ng-template #notFound>
+  <div class="admin-container">
+    <div class="error-state">
+      <h2>Vendor Not Found</h2>
+      <p>The vendor with the requested ID does not exist or has been deleted.</p>
+      <a routerLink="/admin/vendors" class="btn btn-primary">Return to List</a>
+    </div>
+  </div>
+</ng-template>

@@ -10,9 +10,6 @@
     "test": "ng test",
     "serve:ssr:dairytrack-admin": "node dist/dairytrack-admin/server/server.mjs"
   },
-  "overrides": {
-    "esbuild": "0.17.19"
-  },
   "private": true,
   "packageManager": "npm@10.9.4",
   "dependencies": {

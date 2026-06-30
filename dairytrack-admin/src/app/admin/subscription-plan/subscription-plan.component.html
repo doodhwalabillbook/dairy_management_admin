@@ -1,0 +1,206 @@
+<div class="admin-container">
+  <div class="header-section">
+    <div class="header-titles">
+      <h2>Subscription &amp; Plans Manager</h2>
+      <p class="subtitle">Design billing packages, process vendor upgrades, and audit subscription history logs</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Create Plan
+      </button>
+    </div>
+  </div>
+
+  <!-- Row for plan CRUD forms -->
+  <div class="dashboard-details" *ngIf="showForm" style="grid-template-columns: 1fr; margin-bottom: 24px;">
+    <div class="actions-card">
+      <div class="details-header-row">
+        <h3>{{editingPlan ? 'Edit Subscription Plan' : 'Create Subscription Plan'}}</h3>
+        <button class="icon-btn close-sidebar-btn" (click)="closeForm()">&times;</button>
+      </div>
+      <form (ngSubmit)="onSubmitForm()" class="admin-form" style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+        <div class="form-group">
+          <label>Plan Code</label>
+          <input type="text" [(ngModel)]="formPlanCode" name="planCode" placeholder="ENTERPRISE" required [disabled]="!!editingPlan">
+        </div>
+        <div class="form-group">
+          <label>Plan Name</label>
+          <input type="text" [(ngModel)]="formPlanName" name="planName" placeholder="Enterprise Tier" required>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Description</label>
+          <input type="text" [(ngModel)]="formDescription" name="description" placeholder="Tailored plan description..." required>
+        </div>
+        <div class="form-group">
+          <label>Price (₹)</label>
+          <input type="number" [(ngModel)]="formPrice" name="price" required min="0">
+        </div>
+        <div class="form-group">
+          <label>Customer Limit</label>
+          <input type="number" [(ngModel)]="formCustomerLimit" name="customerLimit" required min="1">
+        </div>
+        <div class="form-group">
+          <label>Duration Days</label>
+          <input type="number" [(ngModel)]="formDurationDays" name="durationDays" required min="1">
+        </div>
+        <div class="form-actions-row" style="grid-column: span 2; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary btn-sm">Save Plan</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subscription plan grid cards -->
+  <div class="stats-grid">
+    <div class="card" *ngFor="let plan of plans" style="flex-direction: column; align-items: stretch; gap: 14px; padding: 28px;">
+      <div class="details-header-row">
+        <h4 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">
+          {{plan.planName}}
+        </h4>
+        <span class="status-badge" [class.active]="plan.isActive" [class.expired]="!plan.isActive">
+          {{plan.planCode}}
+        </span>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.85rem;">{{plan.description}}</p>
+      <div class="card-divider" style="margin: 4px 0;"></div>
+      <div style="display:flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 1.8rem; font-family: var(--font-display); font-weight: 800; color: #818cf8;">
+          ₹{{plan.price}}
+        </span>
+        <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 500;">
+          / {{plan.durationDays}} Days
+        </span>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); display:flex; gap: 8px; align-items:center;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px; color: var(--success);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" /></svg>
+        <span>Max: {{plan.customerLimit}} Consumers</span>
+      </div>
+      
+      <div style="display:flex; gap: 8px; margin-top: 10px;">
+        <button class="btn btn-secondary btn-sm" style="flex-grow: 1; padding: 10px;" (click)="openEditForm(plan)">Edit</button>
+        <button class="btn btn-secondary btn-sm" style="flex-grow: 1; padding: 10px;" (click)="onToggleStatus(plan)">
+          {{plan.isActive ? 'Deactivate' : 'Activate'}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-details">
+    <!-- Pending Upgrade requests table card -->
+    <div class="chart-card">
+      <h3>Pending Vendor Upgrade Requests</h3>
+      
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Requested Plan</th>
+              <th>Amount</th>
+              <th>Payment Mode</th>
+              <th>Status</th>
+              <th class="actions-col">Operations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of requests" class="table-row">
+              <td class="bold-cell">{{req.vendor.name}}</td>
+              <td><span class="status-badge trial">{{req.plan.planName}}</span></td>
+              <td style="font-weight: 600; color: #fbbf24;">₹{{req.requestedAmount}}</td>
+              <td><code>{{req.paymentMode}}</code></td>
+              <td><span class="status-badge" style="background-color: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2);">{{req.requestStatus}}</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-primary btn-xs" style="padding: 6px 12px; font-size: 0.75rem; border-radius: 6px;" (click)="onApproveRequest(req)">
+                  Approve
+                </button>
+                <button class="btn btn-danger btn-xs" style="padding: 6px 12px; font-size: 0.75rem; border-radius: 6px; margin-left: 8px;" (click)="onRejectRequest(req)">
+                  Reject
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="requests.length === 0">
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                No pending subscription upgrade requests found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Audit History list card -->
+    <div class="actions-card">
+      <h3>Global Audit History Logs</h3>
+      
+      <div class="sub-history-list" style="margin-bottom:0;">
+        <div class="sub-history-item" *ngFor="let audit of audits" style="padding: 14px;">
+          <div class="sub-info">
+            <span class="sub-plan-name" style="font-size:0.9rem;">{{audit.vendor.name}}</span>
+            <span class="sub-plan-status" style="font-size:0.6rem;" [class.active]="audit.action === 'UPGRADE'">
+              {{audit.action}}
+            </span>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0;">
+            Plan: {{audit.oldPlan.planName}} &rarr; {{audit.newPlan.planName}}
+          </p>
+          <div class="sub-date" style="font-size: 0.7rem;">{{audit.createdAt | date:'medium'}}</div>
+        </div>
+        <div *ngIf="audits.length === 0" style="text-align:center; color: var(--text-muted); padding: 20px 0;">
+          No audit history records yet.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Subscriptions Status Table -->
+  <div class="dashboard-details" style="grid-template-columns: 1fr; margin-top: 24px;">
+    <div class="chart-card">
+      <div class="details-header-row">
+        <h3>Vendor Subscriptions Status Overview</h3>
+        <span class="status-badge active" style="font-size: 0.75rem;">Total Subscribed: {{ vendorSubscriptions.length || 0 }}</span>
+      </div>
+      <p class="subtitle" style="font-size: 0.85rem; margin-bottom: 18px; color: var(--text-secondary);">
+        Track all dairy vendors, their active/expired premium packages, billing start dates, and license expiration periods.
+      </p>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Subscription Plan</th>
+              <th>Status</th>
+              <th>Start Date</th>
+              <th>Expiry Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of vendorSubscriptions" class="table-row">
+              <td class="bold-cell">{{item.vendor.name}}</td>
+              <td>
+                <span class="status-badge trial">{{item.plan.planName}}</span>
+              </td>
+              <td>
+                <span class="status-badge" 
+                      [class.active]="item.status === 'ACTIVE'" 
+                      [class.warning]="item.status === 'GRACE_PERIOD'" 
+                      [class.expired]="item.status === 'EXPIRED' || item.status === 'NONE'">
+                  {{item.status}}
+                </span>
+              </td>
+              <td>{{item.startDate | date:'mediumDate'}}</td>
+              <td>{{item.expiryDate | date:'mediumDate'}}</td>
+            </tr>
+            <tr *ngIf="vendorSubscriptions.length === 0">
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                No vendor subscription records found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

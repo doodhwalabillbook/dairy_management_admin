@@ -1,0 +1,152 @@
+<div class="login-wrapper">
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <h1>DairyTrack</h1>
+      <p>Super Admin Web Portal</p>
+    </div>
+
+    <!-- 1. LOGIN MODE -->
+    <div class="login-card" *ngIf="authMode === 'login'">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Please sign in to access your dashboard</p>
+
+      <form (ngSubmit)="onSubmit()" class="login-form">
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-box">
+            <input type="email" [(ngModel)]="email" name="email" placeholder="admin@dairytrack.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content: space-between; align-items: center;">
+            <label>Password</label>
+            <a style="font-size: 0.75rem; color: #818cf8; text-decoration: none; font-weight: 500; cursor:pointer;" (click)="switchMode('forgot')">Forgot Password?</a>
+          </div>
+          <div class="input-box">
+            <input type="password" [(ngModel)]="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="error-banner" *ngIf="errorMsg">
+          <span>{{errorMsg}}</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary login-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Log In</span>
+          <span *ngIf="isLoading" class="spinner"></span>
+        </button>
+      </form>
+
+      <div class="demo-divider">
+        <span>DEMO ASSISTANCE</span>
+      </div>
+
+      <button type="button" class="btn btn-secondary fill-btn" (click)="autoFill()">
+        Auto-fill Admin Credentials
+      </button>
+    </div>
+
+    <!-- 2. FORGOT PASSWORD MODE -->
+    <div class="login-card" *ngIf="authMode === 'forgot'">
+      <h2>Reset Password Request</h2>
+      <p class="subtitle">Enter your email to generate a password recovery token</p>
+
+      <form (ngSubmit)="onForgotSubmit()" class="login-form">
+        <div class="form-group">
+          <label>Admin Email Address</label>
+          <div class="input-box">
+            <input type="email" [(ngModel)]="forgotEmail" name="forgotEmail" placeholder="admin@dairytrack.com" required>
+          </div>
+        </div>
+
+        <div class="error-banner" *ngIf="errorMsg">
+          <span>{{errorMsg}}</span>
+        </div>
+
+        <div class="error-banner active" *ngIf="successMsg" style="background-color: var(--success-glow); color: var(--success); border-color: rgba(16,185,129,0.3)">
+          <span>{{successMsg}}</span>
+        </div>
+
+        <!-- Token Output Display for demo testing -->
+        <div class="form-group" *ngIf="generatedResetToken" style="margin-top: 10px;">
+          <label>Recovery Token (Copy for Reset)</label>
+          <div class="input-box" style="word-break: break-all;">
+            <textarea style="background:var(--bg-primary); border: 1px solid var(--border-color); color:var(--text-secondary); width:100%; border-radius:8px; padding:10px; font-size:0.8rem;" rows="3" readonly>{{generatedResetToken}}</textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary login-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Generate Reset Token</span>
+          <span *ngIf="isLoading" class="spinner"></span>
+        </button>
+      </form>
+
+      <div class="demo-divider">
+        <span>ACTIONS</span>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-secondary" style="flex:1; padding: 10px; font-size:0.85rem;" (click)="switchMode('login')">
+          Back to Login
+        </button>
+        <button type="button" class="btn btn-secondary" style="flex:1; padding: 10px; font-size:0.85rem;" (click)="switchMode('reset')" *ngIf="generatedResetToken">
+          Proceed to Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. RESET PASSWORD MODE -->
+    <div class="login-card" *ngIf="authMode === 'reset'">
+      <h2>Update Admin Password</h2>
+      <p class="subtitle">Provide recovery token and define your new password</p>
+
+      <form (ngSubmit)="onResetSubmit()" class="login-form">
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-box">
+            <input type="email" [(ngModel)]="resetEmail" name="resetEmail" placeholder="admin@dairytrack.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Recovery Token</label>
+          <div class="input-box">
+            <input type="text" [(ngModel)]="resetToken" name="resetToken" placeholder="Paste generated token..." required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>New Password</label>
+          <div class="input-box">
+            <input type="password" [(ngModel)]="resetNewPassword" name="resetNewPassword" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="error-banner" *ngIf="errorMsg">
+          <span>{{errorMsg}}</span>
+        </div>
+
+        <div class="error-banner active" *ngIf="successMsg" style="background-color: var(--success-glow); color: var(--success); border-color: rgba(16,185,129,0.3)">
+          <span>{{successMsg}}</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary login-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Update Password</span>
+          <span *ngIf="isLoading" class="spinner"></span>
+        </button>
+      </form>
+
+      <div class="demo-divider">
+        <span>ACTIONS</span>
+      </div>
+
+      <button type="button" class="btn btn-secondary fill-btn" (click)="switchMode('login')">
+        Cancel &amp; Back to Login
+      </button>
+    </div>
+  </div>
+</div>

@@ -10,9 +10,11 @@ export const adminGuard: CanActivateFn = () => {
 
   return auth.user$.pipe(
     map(user => {
-      if (user?.role === 'admin') return true;
+      if (user && (user.role === 'admin' || user.role === 'ADMIN')) {
+        return true;
+      }
 
-      router.navigate(['/dashboard']);
+      router.navigate(['/login']);
       return false;
     })
   );
